@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sachu Driving School – Learner’s Licence Mock Test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Noto+Sans+Malayalam:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#0b4ea2;--navy:#082a5c;--sky:#e8f0fb;--ink:#12203a;--line:#c9d6ea;--ok:#12803c;--bad:#c62828;--amber:#f2b705}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.6 "Noto Sans Malayalam","Archivo",system-ui,sans-serif;color:var(--ink);background:var(--sky);min-height:100vh}
+h1,h2,h3,.brand{font-family:Archivo,system-ui,sans-serif;margin:0}
+header{background:var(--navy);color:#fff;border-bottom:6px solid var(--amber);padding:12px 20px;display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px}
+.sign{width:42px;height:42px;border-radius:50%;background:var(--blue);border:3px solid #fff;display:grid;place-items:center;font-weight:800;font-size:15px}
+#who{font-size:14px;opacity:.9}
+main{max-width:820px;margin:28px auto;padding:0 16px}
+.panel{background:#fff;border:2px solid var(--line);border-radius:10px;padding:26px}
+.board{background:var(--blue);color:#fff;border:4px solid #fff;outline:3px solid var(--blue);border-radius:12px;padding:30px;max-width:460px;margin:30px auto}
+.board h1{font-size:28px;line-height:1.15}.board p{margin:8px 0 20px;opacity:.9;font-size:15px}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 4px}
+input{width:100%;padding:12px;border-radius:6px;border:2px solid transparent;font:inherit;color:var(--ink)}
+input:focus,button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+button{font:600 16px Archivo,sans-serif;border:0;border-radius:6px;padding:12px 22px;cursor:pointer;background:var(--blue);color:#fff}
+button.alt{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+button.go{background:var(--amber);color:var(--navy);width:100%;margin-top:22px;font-size:18px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.note{font-size:13px;margin-top:14px;opacity:.85}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-family:Archivo;font-weight:700;color:var(--navy)}
+#timer.low{color:var(--bad)}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:18px}.prog i{display:block;height:100%;background:var(--blue);width:0;transition:width .2s}
+.q{font-size:20px;font-weight:600;margin:0 0 16px}
+.opt{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:2px solid var(--line);margin-bottom:10px;padding:12px 14px;font:400 17px/1.5 "Noto Sans Malayalam",sans-serif}
+.opt:hover{border-color:var(--blue)}.opt.sel{border-color:var(--blue);background:var(--sky);font-weight:600}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px}
+.dots button{width:36px;height:36px;padding:0;font-size:14px;background:#fff;color:var(--navy);border:2px solid var(--line)}
+.dots button.done{background:var(--blue);color:#fff;border-color:var(--blue)}.dots button.cur{outline:3px solid var(--amber)}
+.score{font:800 64px Archivo;color:var(--navy);line-height:1}
+.badge{display:inline-block;padding:4px 14px;border-radius:20px;color:#fff;font:700 15px Archivo;margin:10px 0}
+.pass{background:var(--ok)}.fail{background:var(--bad)}
+.rev{border-top:1px solid var(--line);padding:12px 0;font-size:16px}.rev b{color:var(--bad)}.rev span{color:var(--ok);font-weight:600}
+canvas{width:100%;border:2px solid var(--line);border-radius:6px;margin:14px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="sign">SDS</div>Sachu Driving School</div>
+  <div id="who"></div>
+</header>
+<main>
+
+<section id="login" class="board">
+  <h1>Learner’s Licence Mock Test</h1>
+  <p>Kerala RTO pattern · 30 questions · pass with 18 correct</p>
+  <label for="nm">Full name</label><input id="nm" autocomplete="off" maxlength="40">
+  <label for="cid">College ID</label><input id="cid" autocomplete="off" maxlength="20">
+  <button class="go" id="start">Log in and start test</button>
+  <div class="note" id="err" style="color:#ffd4d4"></div>
+  <div class="note">Your details are kept only in this browser tab while you take the test. Nothing is saved or sent anywhere.</div>
+</section>
+
+<section id="test" class="panel hide">
+  <div class="bar"><span id="count"></span><span id="timer"></span></div>
+  <div class="prog"><i id="pg"></i></div>
+  <p class="q" id="qt"></p>
+  <div id="opts"></div>
+  <div class="nav"><button class="alt" id="prev">Previous</button><button id="next">Next</button></div>
+  <div class="dots" id="dots"></div>
+</section>
+
+<section id="result" class="panel hide">
+  <div class="score" id="sc"></div>
+  <div class="badge" id="bd"></div>
+  <p id="msg"></p>
+  <div id="certbox" class="hide">
+    <canvas id="cv" width="1200" height="850"></canvas>
+    <button id="dl">Download certificate (PNG)</button>
+  </div>
+  <div class="row" style="margin-top:16px"><button class="alt" id="again">Take another test</button><button class="alt" id="out">Log out</button></div>
+  <h3 style="margin-top:28px" id="rvh"></h3>
+  <div id="rv"></div>
+</section>
+
+</main>
+<script>
+// Question bank: [question, [options], index of correct option]
+// Add more rows to grow the bank – each test draws 30 at random.
+const BANK=[
+["ഒരു ട്രാഫിക് സിഗ്നലിൽ ആംബർ ലൈറ്റ് ശേഷം ഏത് ലൈറ്റ് വരുന്നത്?",["ചുവപ്പ്","പച്ച","പച്ച ആരോ ലൈറ്റ്","ചുവപ്പ് അല്ലെങ്കിൽ പച്ച"],3],
+["മിന്നുന്ന ചുവപ്പ് അല്ലെങ്കിൽ നീല ലൈറ്റുമായി ഒരു വാഹനം സമീപിക്കുമ്പോൾ നിങ്ങൾ എന്ത് ചെയ്യണം?",["വേഗത കുറച്ച് റോഡിന്റെ ഇടതുവശത്തേക്ക് വാഹനം മാറ്റുക","നിങ്ങൾ എവിടെയാണോ അവിടെ നിർത്തുക","വാഹനത്തെ അവഗണിക്കുക","കഴിയുന്നത്ര വേഗത്തിൽ ഡ്രൈവ് ചെയ്യുക"],0],
+["ഒരു കവലയിൽ മിന്നുന്ന ആംബർ ട്രാഫിക് ലൈറ്റ് കാണുമ്പോൾ എന്താണ് ചെയ്യേണ്ടത്?",["വേഗത്തിൽ കടക്കുക","സ്റ്റോപ്പ് ലൈനിൽ നിർത്തുക","കവലയിലൂടെ ജാഗ്രതയോടെ മുന്നോട്ടുപോവുക","ഒന്നുമല്ല"],2],
+["രണ്ടു ദിശയിലേക്ക് വാഹനങ്ങൾ പോകുന്ന റോഡിൽ, പോലീസോ റോഡ് അടയാളങ്ങളോ ഇല്ലെങ്കിൽ ഡ്രൈവർ ഏത് വശത്തുകൂടി ഓടിക്കണം?",["ഇടത്","വലത്","മധ്യഭാഗം","ഡയഗണൽ"],0],
+["റോഡിന്റെ മധ്യഭാഗത്തുള്ള തുടർച്ചയായ മഞ്ഞ വര കൊണ്ട് അർത്ഥമാക്കുന്നത് എന്ത്?",["ജാഗ്രതയോടെ മറികടക്കുക","ഓവർടേക്ക് ചെയ്യുന്നത് നിരോധിച്ചിരിക്കുന്നു","ജാഗ്രതയോടെ നിർത്തുക","പാർക്കിംഗ് സോൺ അല്ല"],1],
+["റോഡിൽ നിങ്ങളുടെ വശത്ത് ഒരു തടസ്സം നേരിട്ടാൽ എന്തു ചെയ്യണം?",["വരുന്ന ട്രാഫിക്കിന് മുൻഗണന നൽകാതെ എതിർപ്പാത ഉപയോഗിക്കാം","വേഗത്തിൽ നീങ്ങാൻ ത്വരിതപ്പെടുക","വരുന്ന ട്രാഫിക്കിന് മുൻഗണന നൽകുക","വാഹനം പിന്നോട്ടെടുക്കുക"],2],
+["രാത്രി നല്ല വെളിച്ചമുള്ള റോഡിൽ വാഹനം ഓടിക്കുമ്പോൾ നിർബന്ധമായും...",["ഹൈ ബീമിൽ ഹെഡ് ലൈറ്റ് ഉപയോഗിക്കുക","ഹെഡ്‌ലൈറ്റ് ലോ ബീമിൽ ഉപയോഗിക്കുക","ഹസാർഡ് ലൈറ്റ് ഉപയോഗിക്കുക","ഫോഗ് ലാമ്പ് ഉപയോഗിക്കുക"],1],
+["വാഹനം ഓടിക്കുമ്പോൾ ക്ഷീണം അനുഭവപ്പെട്ടാൽ എന്തു ചെയ്യണം?",["വാഹനം സുരക്ഷിതമായി നിർത്തി വിശ്രമിക്കുക","സ്റ്റീരിയോ ഓണാക്കുക","വേഗത കൂട്ടുക","ഫോൺ വിളിക്കുക"],0],
+["രാത്രിയിൽ ഹൈ ബീം ഓണാക്കി ഒരു കാർ നിങ്ങളുടെ നേരെ വന്നാൽ ആ ഡ്രൈവർ...",["മറ്റുള്ളവരെ അന്ധരാക്കുന്നതിനാൽ മോശം പെരുമാറ്റമുള്ള ഡ്രൈവർ","സുരക്ഷിത ഡ്രൈവർ","മറ്റ് റോഡ് ഉപയോക്താക്കളെ സംരക്ഷിക്കുന്നു","ഒന്നുമല്ല"],0],
+["ഏത് വാഹനങ്ങൾക്കാണ് വഴി നൽകേണ്ടത്?",["ചരക്ക് വാഹനങ്ങൾ","ആംബുലൻസ്, ഫയർ സർവീസ് വാഹനങ്ങൾ","ടിപ്പർ ലോറികൾ","ഒരു വാഹനത്തിനും വേണ്ട"],1],
+["ചുവന്ന ട്രാഫിക് ലൈറ്റ് എന്തിനെ സൂചിപ്പിക്കുന്നു?",["ജാഗ്രതയോടെ മുന്നോട്ടുപോകാം","വാഹനം നിർത്തുക","വേഗത കുറയ്ക്കുക","ഇവയെല്ലാം"],1],
+["മദ്യപിച്ച് വാഹനമോടിക്കുന്നത്...",["സ്വകാര്യവാഹനങ്ങളിൽ അനുവദിക്കും","രാത്രി സമയത്ത് അനുവദിച്ചിരിക്കുന്നു","എല്ലാ വാഹനങ്ങളിലും നിരോധിച്ചിരിക്കുന്നു","ട്രാൻസ്പോർട്ട് വാഹനങ്ങളിൽ അനുവദിച്ചിരിക്കുന്നു"],2],
+["വാഹനത്തിൽ ഇന്ധനം നിറയ്ക്കുമ്പോൾ...",["വായു മർദ്ദം പരിശോധിക്കരുത്","പുകവലിക്കരുത്","വാഹനത്തിന്റെ ഒരു ലൈറ്റും ഉപയോഗിക്കരുത്","ഇവയെല്ലാം"],1],
+["ഗിയർ ഇല്ലാത്ത മോട്ടോർസൈക്കിൾ ഓടിക്കാനുള്ള ലൈസൻസിന് കുറഞ്ഞ പ്രായം?",["18 വയസ്സ്","21 വയസ്സ്","16 വയസ്സ്","17 വയസ്സ്"],2],
+["പുതിയ കാറിന് ഒറ്റത്തവണ നികുതി അടയ്ക്കുന്നത് എത്ര വർഷത്തേക്കാണ്?",["5 വർഷം","10 വർഷം","15 വർഷം","1 വർഷം"],2],
+["ഒരു സംസ്ഥാനത്ത് നൽകിയ ഡ്രൈവിംഗ് ലൈസൻസ് സാധുവാണ്...",["ഇന്ത്യയിലുടനീളം","ലോകമെമ്പാടും","ഇഷ്യൂ ചെയ്ത സംസ്ഥാനത്ത് മാത്രം","ജില്ലയിൽ മാത്രം"],0],
+["മദ്യപിച്ച് വാഹനം ഓടിക്കുന്നത് രക്തത്തിൽ മദ്യത്തിന്റെ അളവ് എത്രയിൽ കൂടിയാൽ ശിക്ഷാർഹമാണ്?",["100 ml രക്തത്തിൽ 30 mg കൂടുതൽ","100 ml രക്തത്തിൽ 30 mg കുറവ്","100 ml രക്തത്തിൽ 100 mg കൂടുതൽ","ഒന്നുമല്ല"],0],
+["അപകടമുണ്ടായാൽ അടിയന്തര ആംബുലൻസിനായി ഡയൽ ചെയ്യേണ്ട നമ്പർ?",["108","101","100","102"],0],
+["LMV ഓടിക്കുന്നതിന് ഡ്രൈവിംഗ് ലൈസൻസിനുള്ള കുറഞ്ഞ പ്രായം?",["16 വയസ്സ്","18 വയസ്സ്","20 വയസ്സ്","21 വയസ്സ്"],1],
+["ലേണേഴ്സ് ലൈസൻസിന്റെ കാലാവധി എത്ര?",["3 മാസം","ഡ്രൈവിംഗ് ലൈസൻസ് കിട്ടുന്നതുവരെ","6 മാസം","1 വർഷം"],2],
+["PUCC എന്നതുകൊണ്ട് അർത്ഥമാക്കുന്നത്?",["Pollution Under Control / Cancellation","Pollution Under Control Certificate","Pollution Under Cancellation Certificate","Pollution Uncontrolled Certificate"],1],
+["ഒരു കാർ ഡ്രൈവിംഗ് ലൈസൻസ് ലഭിക്കുന്നതിനുള്ള കുറഞ്ഞ പ്രായം?",["20 വയസ്സ്","15 വയസ്സ്","16 വയസ്സ്","18 വയസ്സ്"],3],
+["വാഹനം ഓടിക്കുമ്പോൾ മഴ പെയ്താൽ എന്ത് ചെയ്യണം?",["വേഗത പകുതിയായി കുറയ്ക്കണം","മുന്നിലെ വാഹനത്തിൽ നിന്ന് അകലം കൂടുതൽ പാലിക്കണം","പെട്ടെന്നുള്ള ബ്രേക്കിംഗും ആക്സിലറേഷനും ഒഴിവാക്കണം","മുകളിൽ പറഞ്ഞവ എല്ലാം"],3],
+["M S M തത്വത്തിന്റെ ശരിയായ ക്രമം ഏതാണ്?",["സിഗ്നൽ, മന്യുവർ, മിറർ","മിറർ, സ്പീഡ്, മന്യുവർ","മിറർ, സിഗ്നൽ, മന്യുവർ","സിഗ്നൽ, മിറർ, മന്യുവർ"],2],
+["ഒരു മോട്ടോർ വാഹനം രജിസ്റ്റർ ചെയ്യുന്നതിനുള്ള അപേക്ഷ ഫോം ഏതാണ്?",["ഫോം 19","ഫോം 20","ഫോം 21","ഫോം 22"],1],
+["ആന്റി ലോക്ക് ബ്രേക്കിംഗ് സിസ്റ്റം ചക്രങ്ങൾ ലോക്ക് ചെയ്യുന്നതിൽ നിന്ന് തടയുന്നു. ഇത് ടയറുകൾ ____ ആകുന്നത് ഒഴിവാക്കുന്നു",["പഞ്ചർ","സ്കിഡ്","തേയ്മാനം","കുറഞ്ഞ ടയർ മർദ്ദം"],1],
+["എന്താണ് ബ്ലൈൻഡ് സ്പോട്ട്?",["റിയർവ്യൂ മിററുകളിൽ കാണാത്ത പ്രദേശം","ഹെഡ് ലൈറ്റ് കളാൽ മൂടപ്പെടാത്ത പ്രദേശം","അപകട നിരക്ക് കൂടുതലുള്ള പ്രദേശം","റോഡിലെ കുഴി"],0],
+["ഒരു കാൽനട ക്രോസിംഗിന് സമീപം കാൽനടയാത്രക്കാർ റോഡ് മുറിച്ച് കടക്കാൻ കാത്തിരിക്കുമ്പോൾ നിങ്ങൾ ചെയ്യേണ്ടത്?",["ഹോൺ മുഴക്കി മുന്നോട്ട്","പതുക്കെ ഹോൺ മുഴക്കി കടന്നുപോവുക","വാഹനം നിർത്തി അവർ കടക്കുന്നതുവരെ കാത്തിരിക്കുക","വേഗത കൂട്ടുക"],2],
+["സീബ്രാ ലൈനുകൾ കൊണ്ട് ഉദ്ദേശിക്കുന്നത്?",["നിർത്തുന്ന വാഹനം","കാൽനട യാത്രക്കാർക്കുള്ള ക്രോസിംഗ്","വാഹനത്തിന് മുൻഗണന","വേഗത കുറയ്ക്കൽ മേഖല"],1],
+["ഇരുചക്ര വാഹനം ഓടിക്കുന്ന വ്യക്തി (MV Act സെക്ഷൻ 129) ധരിക്കേണ്ടത്?",["ജെർകിൻ","ഹെൽമറ്റ്","ഷൂസ്","കയ്യുറ"],1],
+["ഇനിപ്പറയുന്നവയിൽ ആർക്കാണ് മുൻഗണന?",["ഇരുചക്ര വാഹനങ്ങൾ","ബസ്സുകൾ","എമർജൻസി വാഹനങ്ങൾ","ചരക്ക് വാഹനങ്ങൾ"],2],
+["പൊതുസ്ഥലങ്ങളിൽ രജിസ്റ്റർ ചെയ്യാത്ത വാഹനങ്ങൾ ഉപയോഗിക്കുന്നത്?",["നിയമവിരുദ്ധം","നിയമപരമാണ്","ചിലയിടങ്ങളിൽ അനുവദിച്ചിട്ടുണ്ട്","തിരക്ക് കുറവാണെങ്കിൽ അനുവദനീയം"],0],
+["ഒരു വാഹനത്തിന്റെ ദിശ മാറ്റുന്നത് ഏതിന്റെ ധർമ്മമാണ്?",["ക്ലച്ച്","സ്റ്റിയറിങ് വീൽ","ആക്സിലറേറ്റർ","ബ്രേക്ക് പെഡൽ"],1],
+["എൻജിൻ ബ്രേക്ക് എന്ന പദം സൂചിപ്പിക്കുന്നത്?",["പാർക്കിംഗ് ബ്രേക്ക് പ്രയോഗിക്കുന്നു","ഗിയർ താഴ്ത്തി എൻജിൻ കംപ്രഷൻ ഉപയോഗിച്ച് വേഗത കുറയ്ക്കുന്നു","ബ്രേക്ക് പെഡൽ കൊണ്ട് വേഗത കുറയ്ക്കുന്നു","ABS ഉപയോഗിക്കുന്നു"],1],
+["ഇടത്തേക്ക് തിരിയാൻ ജംഗ്ഷനെ സമീപിക്കുമ്പോൾ MSM അനുസരിച്ച് ചെയ്യേണ്ടത്?",["ഇടത്തേക്ക് സിഗ്നൽ നൽകി ഉടൻ തിരിയുക","തിരിഞ്ഞതിനു ശേഷം കണ്ണാടികൾ പരിശോധിക്കുക","മിററുകൾ പരിശോധിക്കുക, ഇടത്തേക്ക് സിഗ്നൽ നൽകുക, തുടർന്ന് തിരിയുക","സിഗ്നൽ നൽകാതെ തിരിയുക"],2]
+];
+const NQ=30,PASS=18,MINS=20;
+const $=id=>document.getElementById(id);
+let user=null,test=[],ans=[],cur=0,left=0,tick=null,score=0;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const show=id=>{["login","test","result"].forEach(s=>$(s).classList.toggle("hide",s!==id));window.scrollTo(0,0)};
+
+$("start").onclick=()=>{
+  const n=$("nm").value.trim(),c=$("cid").value.trim();
+  if(n.length<2||!c){$("err").textContent="Enter your full name and college ID to continue.";return}
+  user={n,c};$("who").textContent=n+" · "+c;$("err").textContent="";begin();
+};
+[$("nm"),$("cid")].forEach(e=>e.onkeydown=ev=>{if(ev.key==="Enter")$("start").click()});
+
+function begin(){
+  test=shuffle(BANK).slice(0,NQ).map(([q,o,k])=>{const idx=shuffle(o.map((_,i)=>i));return{q,o:idx.map(i=>o[i]),k:idx.indexOf(k)}});
+  ans=Array(test.length).fill(-1);cur=0;left=MINS*60;
+  clearInterval(tick);tick=setInterval(()=>{left--;draw();if(left<=0)finish()},1000);
+  show("test");draw();
+}
+function draw(){
+  const t=test[cur];
+  $("count").textContent="Question "+(cur+1)+" of "+test.length;
+  const m=Math.max(left,0);$("timer").textContent=String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+  $("timer").className=m<120?"low":"";
+  $("pg").style.width=(ans.filter(a=>a>=0).length/test.length*100)+"%";
+  $("qt").textContent=t.q;
+  $("opts").innerHTML="";
+  t.o.forEach((o,i)=>{const b=document.createElement("button");b.className="opt"+(ans[cur]===i?" sel":"");b.textContent=o;b.onclick=()=>{ans[cur]=i;draw()};$("opts").appendChild(b)});
+  $("prev").disabled=cur===0;
+  $("next").textContent=cur===test.length-1?"Submit test":"Next";
+  $("dots").innerHTML="";
+  test.forEach((_,i)=>{const b=document.createElement("button");b.textContent=i+1;b.className=(ans[i]>=0?"done ":"")+(i===cur?"cur":"");b.setAttribute("aria-label","Go to question "+(i+1));b.onclick=()=>{cur=i;draw()};$("dots").appendChild(b)});
+}
+$("prev").onclick=()=>{if(cur>0){cur--;draw()}};
+$("next").onclick=()=>{
+  if(cur<test.length-1){cur++;draw();return}
+  const un=ans.filter(a=>a<0).length;
+  if(un&&!confirm(un+" question(s) unanswered. Submit anyway?"))return;
+  finish();
+};
+
+function finish(){
+  clearInterval(tick);
+  score=test.reduce((s,t,i)=>s+(ans[i]===t.k?1:0),0);
+  const ok=score>=PASS;
+  $("sc").textContent=score+" / "+test.length;
+  $("bd").textContent=ok?"PASSED":"NOT PASSED";$("bd").className="badge "+(ok?"pass":"fail");
+  $("msg").textContent=ok?"Well done, "+user.n+". You can download your certificate below.":"You need "+PASS+" correct answers to pass. Review the answers below and try again.";
+  $("certbox").classList.toggle("hide",!ok);
+  if(ok)cert();
+  const wrong=test.map((t,i)=>({t,i})).filter(x=>ans[x.i]!==x.t.k);
+  $("rvh").textContent=wrong.length?"Review ("+wrong.length+" to learn from)":"";
+  $("rv").innerHTML="";
+  wrong.forEach(({t,i})=>{
+    const d=document.createElement("div");d.className="rev";
+    const q=document.createElement("div");q.textContent=(i+1)+". "+t.q;
+    const y=document.createElement("div");y.innerHTML="<b>Your answer:</b> ";y.append(ans[i]<0?"Not answered":t.o[ans[i]]);
+    const c=document.createElement("div");c.innerHTML="<span>Correct answer:</span> ";c.append(t.o[t.k]);
+    d.append(q,y,c);$("rv").appendChild(d);
+  });
+  show("result");
+}
+
+let certId="";
+async function cert(){
+  try{await document.fonts.load("800 40px Archivo");await document.fonts.load("600 40px 'Noto Sans Malayalam'")}catch(e){}
+  const c=$("cv"),x=c.getContext("2d"),W=1200,H=850;
+  const d=new Date(),ds=d.toLocaleDateString("en-IN",{day:"2-digit",month:"long",year:"numeric"});
+  certId="SDS-"+d.getFullYear()+"-"+Math.random().toString(36).slice(2,8).toUpperCase();
+  x.fillStyle="#fff";x.fillRect(0,0,W,H);
+  x.strokeStyle="#0b4ea2";x.lineWidth=18;x.strokeRect(30,30,W-60,H-60);
+  x.strokeStyle="#f2b705";x.lineWidth=5;x.strokeRect(58,58,W-116,H-116);
+  x.fillStyle="#0b4ea2";x.beginPath();x.arc(W/2,150,58,0,7);x.fill();
+  x.lineWidth=6;x.strokeStyle="#fff";x.beginPath();x.arc(W/2,150,50,0,7);x.stroke();
+  x.fillStyle="#fff";x.textAlign="center";x.font="800 34px Archivo,sans-serif";x.fillText("SDS",W/2,163);
+  x.fillStyle="#082a5c";x.font="800 46px Archivo,sans-serif";x.fillText("SACHU DRIVING SCHOOL",W/2,270);
+  x.font="600 26px Archivo,sans-serif";x.fillStyle="#0b4ea2";x.fillText("Certificate of Achievement",W/2,320);
+  x.fillStyle="#12203a";x.font="500 24px Archivo,sans-serif";x.fillText("This is to certify that",W/2,395);
+  x.fillStyle="#082a5c";let fs=64;x.font="800 "+fs+"px Archivo,'Noto Sans Malayalam',sans-serif";
+  while(x.measureText(user.n).width>900&&fs>30){fs-=4;x.font="800 "+fs+"px Archivo,'Noto Sans Malayalam',sans-serif"}
+  x.fillText(user.n,W/2,480);
+  x.strokeStyle="#0b4ea2";x.lineWidth=2;x.beginPath();x.moveTo(250,505);x.lineTo(950,505);x.stroke();
+  x.fillStyle="#12203a";x.font="500 24px Archivo,sans-serif";
+  x.fillText("College ID: "+user.c,W/2,550);
+  x.fillText("has passed the Learner’s Licence Mock Test (Kerala RTO pattern)",W/2,605);
+  x.font="800 34px Archivo,sans-serif";x.fillStyle="#12803c";x.fillText("Score: "+score+" / "+test.length+"  ·  PASS",W/2,665);
+  x.fillStyle="#12203a";x.font="500 22px Archivo,sans-serif";x.textAlign="left";x.fillText("Date: "+ds,110,755);
+  x.textAlign="right";x.fillText("Certificate No: "+certId,W-110,755);
+  x.textAlign="center";x.font="500 18px Archivo,sans-serif";x.fillStyle="#555";x.fillText("Practice test for training purposes · not an official RTO document",W/2,800);
+}
+$("dl").onclick=()=>{$("cv").toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="Sachu-Driving-School-Certificate-"+user.n.replace(/\s+/g,"-")+".png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)})};
+$("again").onclick=begin;
+$("out").onclick=()=>{user=null;test=[];ans=[];$("nm").value="";$("cid").value="";$("who").textContent="";show("login")};
+</script>
+</body>
+</html>
